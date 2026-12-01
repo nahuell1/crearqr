@@ -2,11 +2,12 @@
 
 import Image from 'next/image';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { FiEdit3, FiEye, FiLock, FiSliders } from 'react-icons/fi';
-import { LuLightbulb } from 'react-icons/lu';
+import { FiEdit3, FiEye, FiInfo, FiSliders, FiX } from 'react-icons/fi';
 import type { Drafts, QRGeneratorType, QRStyle, UpdateDraft } from '@/types/qr-types';
 import { contentFor, emptyDrafts, examples, updateWiFi } from '@/utils/qr-utils';
-import { classic, printContrast, templates } from '@/utils/qr-design';
+import { classic, printContrast, templates, type QRTemplate } from '@/utils/qr-design';
+import { suggestPrintColors } from '@/utils/qr-contrast';
+import { templateExample } from '@/utils/qr-examples';
 import { createMatrix, renderQR } from '@/utils/qr-graphics';
 import { guides, SITE } from '@/utils/qr-guides';
 import ContentFields from './ContentFields';
@@ -14,19 +15,20 @@ import QRTypeSelector from './QRTypeSelector';
 import StyleFields from './StyleFields';
 import QRDisplay from './QRDisplay';
 import TemplateGallery from './TemplateGallery';
+import Hero from './Hero';
 
-export default function QRGeneratorContainer({
-  initialType = 'url',
-}: {
-  initialType?: QRGeneratorType;
-}) {
-  const [type, setType] = useState<QRGeneratorType>(initialType);
+export default function QRGeneratorContainer({ initialType }: { initialType?: QRGeneratorType }) {
+  const [type, setType] = useState<QRGeneratorType>(initialType ?? 'url');
   const [drafts, setDrafts] = useState(emptyDrafts);
   const [style, setStyle] = useState<QRStyle>(classic);
   const [tab, setTab] = useState<'content' | 'style'>('content');
   const [announcement, setAnnouncement] = useState('');
+  const [pending, setPending] = useState<QRTemplate | null>(null);
+  const [demoSource, setDemoSource] = useState<Partial<Record<QRGeneratorType, string>>>({});
+  const [styleSession, setStyleSession] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const choice = useRef<HTMLDialogElement>(null);
+  const section = useRef<HTMLElement>(null);
   const contentTab = useRef<HTMLButtonElement>(null);
   const styleTab = useRef<HTMLButtonElement>(null);
   const result = contentFor(type, drafts);
@@ -46,9 +48,9 @@ export default function QRGeneratorContainer({
     result.status === 'invalid'
       ? result.message
       : !matrix
-        ? 'Hay demasiados datos para este QR. Acortá el contenido o quitá el logo.'
+        ? 'El contenido supera la capacidad de este QR. Acortalo o quitá el logo.'
         : '';
-  const update: UpdateDraft = (key, patch) =>
+  const update: UpdateDraft = (key, patch) => {
     setDrafts((prev) => ({
       ...prev,
       [key]:
@@ -56,13 +58,43 @@ export default function QRGeneratorContainer({
           ? updateWiFi(prev.wifi, patch as Partial<Drafts['wifi']>)
           : { ...prev[key], ...patch },
     }));
+    setDemoSource((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
   const changeStyle = (patch: Partial<QRStyle>) => setStyle((old) => ({ ...old, ...patch }));
-  function applyTemplate(next: QRStyle, name: string) {
-    setStyle((old) => ({ ...next, logo: old.logo }));
-    setAnnouncement('Plantilla aplicada: ' + name + '.');
-    setTab(result.status === 'ready' ? 'style' : 'content');
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: 'start' });
+  function hasPersonalContent(key: QRGeneratorType) {
+    if (demoSource[key]) return false;
+    const fields = drafts[key] as Record<string, unknown>;
+    return Object.entries(emptyDrafts[key]).some(([name, initial]) => fields[name] !== initial);
+  }
+  function applyTemplate(t: QRTemplate, useExample: boolean) {
+    choice.current?.close();
+    setPending(null);
+    setStyleSession((n) => n + 1);
+    if (useExample) {
+      const sample = templateExample(t);
+      setDrafts((prev) => ({ ...prev, [sample.type]: sample.drafts[sample.type] }));
+      setType(sample.type);
+      setStyle({ ...t.style });
+      setDemoSource((prev) => ({ ...prev, [sample.type]: t.name }));
+    } else {
+      setStyle((old) => ({ ...t.style, logo: old.logo }));
+    }
+    setTab('style');
+    setAnnouncement('Plantilla aplicada. ' + t.name + '.');
+    requestAnimationFrame(() => {
+      styleTab.current?.focus({ preventScroll: true });
+      section.current?.scrollIntoView({ block: 'start' });
+    });
+  }
+  function pickTemplate(id: string) {
+    const t = templates.find((item) => item.id === id);
+    if (!t) return;
+    if (!style.logo && !hasPersonalContent(type) && !hasPersonalContent(t.sample.type)) {
+      applyTemplate(t, true);
+      return;
+    }
+    setPending(t);
+    choice.current?.showModal();
   }
   function switchTabOnKey(e: KeyboardEvent<HTMLDivElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -72,26 +104,17 @@ export default function QRGeneratorContainer({
     setTab(next);
     (next === 'content' ? contentTab : styleTab).current?.focus();
   }
-  const activeTemplate = templates.find(
-    (t) =>
-      t.style.ink === style.ink &&
-      t.style.paper === style.paper &&
-      t.style.frame === style.frame &&
-      t.style.shape === style.shape &&
-      t.style.accent === style.accent &&
-      t.style.caption === style.caption,
+  const activeTemplate = templates.find((t) =>
+    Object.entries(t.style).every(([key, value]) => style[key as keyof QRStyle] === value),
   );
   return (
     <>
+      <Hero type={initialType} onApplyTemplate={pickTemplate} />
       <span id="generator" aria-hidden="true" />
-      <section className="editor-section" id="generador" aria-labelledby="editor-title">
-        <div className="editor-heading section-heading">
-          <h2 id="editor-title" ref={heading} tabIndex={-1}>
-            Generador de QR<span>.</span>
-          </h2>
-          <span className="local-note">
-            <FiLock aria-hidden="true" /> Tus datos quedan en tu navegador
-          </span>
+      <section ref={section} className="editor-section" id="generador" aria-labelledby="editor-title">
+        <div className="editor-heading">
+          <h2 id="editor-title">Editor de QR</h2>
+          <a href="#plantillas">Elegir una plantilla</a>
         </div>
         <div className="workspace-grid">
           <div className="editor-panel panel">
@@ -135,8 +158,8 @@ export default function QRGeneratorContainer({
                   className="mobile-preview-link"
                   onClick={() => modal.current?.showModal()}
                 >
-                  {result.status === 'ready' && art ? (
-                    <Image unoptimized src={art.src} width={26} height={26} alt="" />
+                  {result.status === 'ready' ? (
+                    <Image unoptimized src={art.src} width={24} height={24} alt="" />
                   ) : (
                     <FiEye />
                   )}
@@ -160,17 +183,21 @@ export default function QRGeneratorContainer({
                   result={result}
                   onExample={() => {
                     update(type, examples[type]);
-                    setAnnouncement('Ejemplo cargado. Podés editarlo.');
+                    setDemoSource((prev) => ({ ...prev, [type]: 'Ejemplo' }));
+                    setAnnouncement('Ejemplo cargado.');
                   }}
                 />
               </div>
-              <div className="tip">
-                <LuLightbulb aria-hidden="true" />
-                <p>
-                  <strong>Consejo</strong>
-                  {guides[type].hint}
-                </p>
-              </div>
+              {demoSource[type] && (
+                <p className="sample-note">Estás usando datos de ejemplo. Podés reemplazarlos acá.</p>
+              )}
+              <details className="field-help">
+                <summary>
+                  <FiInfo aria-hidden="true" />
+                  Consejo para {guides[type].name === 'Wi-Fi' ? 'esta red' : 'este QR'}
+                </summary>
+                <p>{guides[type].hint}</p>
+              </details>
               <button
                 type="button"
                 className="personalize"
@@ -191,6 +218,7 @@ export default function QRGeneratorContainer({
               className="editor-content"
             >
               <StyleFields
+                key={styleSession}
                 style={style}
                 change={changeStyle}
                 reset={() => {
@@ -205,7 +233,17 @@ export default function QRGeneratorContainer({
             demo={demo}
             error={error}
             contrast={printContrast(style.ink, style.paper)}
-            fixContrast={() => changeStyle({ ink: classic.ink, paper: classic.paper })}
+            fixContrast={() => changeStyle(suggestPrintColors(style.ink, style.paper))}
+            sampleName={demoSource[type]}
+            editContent={() => {
+              setTab('content');
+              requestAnimationFrame(() => {
+                const input = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+                  '#panel-content .content-fields input, #panel-content .content-fields textarea',
+                );
+                input?.focus();
+              });
+            }}
             modules={matrix?.size || 0}
             filename={guides[type].slug}
             modal={modal}
@@ -215,7 +253,46 @@ export default function QRGeneratorContainer({
           {announcement}
         </span>
       </section>
-      <TemplateGallery active={activeTemplate?.id} onApply={applyTemplate} />
+      <TemplateGallery active={activeTemplate?.id} onApplyTemplate={pickTemplate} />
+      <dialog
+        ref={choice}
+        className="template-dialog"
+        aria-labelledby="choose-template"
+        aria-describedby="choose-description"
+        onClose={() => setPending(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) choice.current?.close();
+        }}
+      >
+        <div className="template-dialog-inner">
+          <button
+            type="button"
+            className="icon-button close-choice"
+            aria-label="Cerrar"
+            onClick={() => choice.current?.close()}
+          >
+            <FiX />
+          </button>
+          <h2 id="choose-template">{pending?.name}</h2>
+          <p id="choose-description">
+            Podés aplicar el diseño a tu contenido o editar la plantilla con los datos del ejemplo.
+          </p>
+          <button
+            type="button"
+            className="primary-choice"
+            onClick={() => pending && applyTemplate(pending, false)}
+          >
+            Usar solo el diseño
+          </button>
+          <button
+            type="button"
+            className="other-choice"
+            onClick={() => pending && applyTemplate(pending, true)}
+          >
+            Abrir el ejemplo completo
+          </button>
+        </div>
+      </dialog>
     </>
   );
 }

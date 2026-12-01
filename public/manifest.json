@@ -5,8 +5,8 @@
   "description": "Creá y personalizá códigos QR en tu navegador.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#faf8f5",
+  "background_color": "#f8f7f3",
+  "theme_color": "#f8f7f3",
   "icons": [
     { "src": "/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512x512.png", "sizes": "512x512", "type": "image/png" }

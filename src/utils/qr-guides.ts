@@ -7,7 +7,6 @@ type Guide = {
   name: string;
   title: string;
   heading: string;
-  emphasis: string;
   description: string;
   hint: string;
   question: string;
@@ -19,8 +18,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'enlace',
     name: 'Enlace',
     title: 'Crear código QR para un enlace o sitio web',
-    heading: 'Tu enlace,',
-    emphasis: 'en un QR.',
+    heading: 'Un código QR para tu enlace',
     description:
       'Convertí la URL de tu web, menú o portfolio en un código QR personalizado. Descargalo en PNG para compartir o en SVG para imprimir.',
     hint: 'Usá la dirección definitiva. Si vas a cambiar un menú, actualizá el archivo detrás del mismo enlace.',
@@ -32,8 +30,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'whatsapp',
     name: 'WhatsApp',
     title: 'Crear código QR para WhatsApp con mensaje',
-    heading: 'Tu WhatsApp,',
-    emphasis: 'a un escaneo.',
+    heading: 'Un QR para tu WhatsApp',
     description:
       'Creá un código QR que abre un chat de WhatsApp con tu número y un mensaje opcional. Personalizalo para tu negocio, vidriera o tarjeta.',
     hint: 'Incluí el código de país. Para un celular argentino, usá 54, el 9, el código de área sin 0 y el número sin 15.',
@@ -45,8 +42,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'wifi',
     name: 'Wi-Fi',
     title: 'Crear código QR para compartir Wi-Fi',
-    heading: 'Tu red Wi-Fi,',
-    emphasis: 'en un QR.',
+    heading: 'Compartí Wi-Fi con un QR',
     description:
       'Compartí una red Wi-Fi abierta, protegida u oculta con un código QR. Agregá un marco y descargalo para imprimir en tu casa o negocio.',
     hint: 'Para visitas, elegí una red de invitados. Quien tenga el QR de una red protegida puede leer sus credenciales.',
@@ -58,8 +54,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'texto',
     name: 'Texto',
     title: 'Crear código QR de texto sin conexión',
-    heading: 'Tus palabras,',
-    emphasis: 'en un QR.',
+    heading: 'Tu texto en un código QR',
     description:
       'Convertí instrucciones, notas o un mensaje de texto en un QR que se puede leer sin conexión. Elegí colores y descargá tu diseño.',
     hint: 'Un mensaje breve produce un código menos denso y más fácil de leer en tamaños pequeños.',
@@ -71,8 +66,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'email',
     name: 'Email',
     title: 'Crear código QR para enviar un email',
-    heading: 'Tu correo,',
-    emphasis: 'en un QR.',
+    heading: 'Un QR para recibir emails',
     description:
       'Generá un QR que abre un email con destinatario, asunto y mensaje. Descargá una imagen personalizada para tus tarjetas y materiales impresos.',
     hint: 'Un asunto breve ayuda a reconocer los correos que llegan desde tu QR.',
@@ -84,8 +78,7 @@ export const guides: Record<QRGeneratorType, Guide> = {
     slug: 'sms',
     name: 'SMS',
     title: 'Crear código QR para enviar un SMS',
-    heading: 'Un mensaje SMS,',
-    emphasis: 'en un QR.',
+    heading: 'Un QR para enviar un SMS',
     description:
       'Prepará un QR con número de teléfono y texto opcional para abrir la aplicación de SMS. Elegí un diseño y descargalo en PNG o SVG.',
     hint: 'Probá el QR en el teléfono que usarán tus visitantes. Cada aplicación de SMS puede interpretar el texto sugerido a su manera.',

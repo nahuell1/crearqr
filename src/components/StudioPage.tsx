@@ -1,9 +1,9 @@
-import { FiPlus, FiBookOpen } from 'react-icons/fi';
+import Link from 'next/link';
+import { FiPlus } from 'react-icons/fi';
 import type { QRGeneratorType } from '@/types/qr-types';
 import { commonQuestions, guides, SITE, types } from '@/utils/qr-guides';
 import Brand from './Brand';
 import SiteHeader from './SiteHeader';
-import Hero from './Hero';
 import QRGeneratorContainer from './QRGeneratorContainer';
 
 export default function StudioPage({ type }: { type?: QRGeneratorType }) {
@@ -71,17 +71,15 @@ export default function StudioPage({ type }: { type?: QRGeneratorType }) {
       </a>
       <SiteHeader />
       <main className="shell">
-        <Hero type={type} />
         <QRGeneratorContainer initialType={type} />
         <section className="guide-section" id="guia" aria-labelledby="guide-title">
           <div className="guide-heading">
-            <span className="guide-icon">
-              <FiBookOpen />
-            </span>
-            <h2 id="guide-title">
-              Guía rápida<span>.</span>
-            </h2>
-            <p>{guide ? guide.hint : 'Respuestas para crear, imprimir y compartir tu QR.'}</p>
+            <h2 id="guide-title">Guía rápida</h2>
+            <p>
+              {guide
+                ? guide.hint
+                : 'Antes de imprimir, probá tu QR con la cámara del celular a la distancia en que se va a usar.'}
+            </p>
           </div>
           <div className="faqs">
             {questions.map((q) => (
@@ -93,27 +91,33 @@ export default function StudioPage({ type }: { type?: QRGeneratorType }) {
                 <p>{q.answer}</p>
               </details>
             ))}
+            <details>
+              <summary>
+                Guías por tipo de contenido
+                <FiPlus aria-hidden="true" />
+              </summary>
+              <nav aria-label="Elegir una guía">
+                {types.map((t) => (
+                  <Link
+                    key={t}
+                    href={'/qr/' + guides[t].slug}
+                    aria-current={t === type ? 'page' : undefined}
+                  >
+                    {guides[t].name}
+                  </Link>
+                ))}
+              </nav>
+            </details>
           </div>
         </section>
       </main>
       <footer className="site-footer">
-        <div className="shell">
-          <div className="footer-top">
-            <Brand />
-            <nav aria-label="Generadores por tipo de QR">
-              {types.map((t) => (
-                <a key={t} href={'/qr/' + guides[t].slug} aria-current={t === type ? 'page' : undefined}>
-                  QR de {guides[t].name}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} CrearQR · Hecho por <a href="https://ndev.com.ar">ndev</a>
-            </span>
-            <a href="https://ndev.com.ar/about">Contacto</a>
-          </div>
+        <div className="shell footer-inner">
+          <Brand />
+          <span>
+            © {new Date().getFullYear()} · Hecho por <a href="https://ndev.com.ar">ndev</a>
+          </span>
+          <a href="https://ndev.com.ar/about">Contacto</a>
         </div>
       </footer>
     </>

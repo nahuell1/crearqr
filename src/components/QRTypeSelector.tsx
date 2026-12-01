@@ -1,4 +1,4 @@
-import { FiAlignLeft, FiLink, FiMail, FiMessageSquare, FiWifi, FiCheck } from 'react-icons/fi';
+import { FiAlignLeft, FiLink, FiMail, FiMessageSquare, FiWifi } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { types, guides } from '@/utils/qr-guides';
 import type { QRGeneratorType } from '@/types/qr-types';
@@ -37,7 +37,6 @@ export default function QRTypeSelector({
                 <Icon aria-hidden="true" />
               </span>
               <span>{guides[type].name}</span>
-              {current === type && <FiCheck className="type-check" aria-hidden="true" />}
             </button>
           );
         })}

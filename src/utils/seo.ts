@@ -11,10 +11,10 @@ export function pageMetadata(type?: QRGeneratorType): Metadata {
     guide?.description ||
     'Creá códigos QR de enlaces, WhatsApp, Wi-Fi, texto, email y SMS. Personalizá colores, logo y marcos. Descargá en PNG o SVG gratis y sin registro.';
   const image = {
-    url: SITE + '/og-image.jpg',
+    url: SITE + '/og-image.jpg?v=2',
     width: 1200,
     height: 630,
-    alt: 'CrearQR · Diseñá y descargá tu código QR personalizado',
+    alt: 'CrearQR con las plantillas Café de barrio y Club Botánico',
   };
   return {
     title,
@@ -29,6 +29,11 @@ export function pageMetadata(type?: QRGeneratorType): Metadata {
       url: SITE + path,
       images: [image],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [{ ...image, url: SITE + '/twitter-image.jpg?v=2' }],
+    },
   };
 }

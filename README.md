@@ -1,6 +1,8 @@
 # CrearQR
 
-Editor de códigos QR estáticos en español de Argentina. Genera enlaces, chats de WhatsApp, redes Wi-Fi, texto, email y SMS en el navegador. Permite elegir colores, módulos, marcos, texto y un logo local. La vista previa y las descargas PNG y SVG usan el mismo diseño.
+Editor de códigos QR estáticos en español de Argentina. Genera enlaces, chats de WhatsApp, redes Wi-Fi, texto, email y SMS en el navegador. Las 14 plantillas de la portada y el catálogo se generan con el mismo motor que la vista previa y las descargas PNG y SVG. Se pueden abrir como ejemplo completo o aplicar su diseño a datos propios.
+
+El editor incluye 20 paletas, colores personalizados, seis formas de módulos, esquinas configurables, nueve marcos y la opción sin marco. Los marcos con texto ajustan el título y el rótulo en varias líneas. La recomendación de contraste es opcional y permite conservar cualquier combinación al descargar.
 
 ## Desarrollo
 

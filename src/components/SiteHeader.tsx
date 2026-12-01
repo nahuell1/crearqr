@@ -1,4 +1,3 @@
-import { FiBookOpen, FiGrid, FiSliders } from 'react-icons/fi';
 import Brand from './Brand';
 
 export default function SiteHeader() {
@@ -7,19 +6,12 @@ export default function SiteHeader() {
       <div className="shell header-inner">
         <Brand />
         <nav aria-label="Navegación principal">
-          <a href="#generador">
-            <FiSliders />
-            Generador
-          </a>
-          <a href="#plantillas">
-            <FiGrid />
-            Plantillas
+          <a href="#generador">Editor</a>
+          <a href="#plantillas">Plantillas</a>
+          <a href="#guia">
+            Guía<span className="wide-label"> rápida</span>
           </a>
         </nav>
-        <a className="guide-link" href="#guia">
-          <FiBookOpen />
-          <span>Guía rápida</span>
-        </a>
       </div>
     </header>
   );
