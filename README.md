@@ -1,67 +1,31 @@
-# Crear QR - Generador de Códigos QR
+# CrearQR
 
-Una aplicación web moderna para generar códigos QR de forma rápida y sencilla para diferentes propósitos como URLs, texto, email, SMS, WiFi y WhatsApp.
+Editor de códigos QR estáticos en español de Argentina. Genera enlaces, chats de WhatsApp, redes Wi-Fi, texto, email y SMS en el navegador. Las 14 plantillas de la portada y el catálogo se generan con el mismo motor que la vista previa y las descargas PNG y SVG. Se pueden abrir como ejemplo completo o aplicar su diseño a datos propios.
 
-## Características
+El editor incluye 20 paletas, colores personalizados, seis formas de módulos, esquinas configurables, nueve marcos y la opción sin marco. Los marcos con texto ajustan el título y el rótulo en varias líneas. La recomendación de contraste es opcional y permite conservar cualquier combinación al descargar.
 
-- 🚀 Interfaz de usuario moderna y atractiva
-- 🎨 Diseño responsive
-- 📱 Generá códigos QR para múltiples propósitos:
-  - URLs
-  - Texto
-  - Email
-  - SMS
-  - WiFi
-  - WhatsApp
-- 💾 Descargá los códigos QR generados como imágenes PNG
-- ⚡ Desarrollado con Next.js y React para un rendimiento óptimo
-- 🎭 Arquitectura modular para facilitar la extensión con nuevos tipos de QR
+## Desarrollo
 
-## Tecnologías utilizadas
+Usá Node.js 22 LTS, versión 22.13 o posterior de esa rama.
 
-- [Next.js](https://nextjs.org/) - Framework de React
-- [TypeScript](https://www.typescriptlang.org/) - Para un desarrollo con tipado estático
-- [Tailwind CSS](https://tailwindcss.com/) - Framework CSS utility-first
-- [QRCode](https://github.com/soldair/node-qrcode) - Generación de códigos QR
-
-## Instalación y uso
-
-1. Cloná este repositorio:
-```bash
-git clone https://github.com/nahuell1/crearqr.git
-cd crearqr
-```
-
-2. Instalá las dependencias:
-```bash
-npm install
-```
-
-3. Ejecutá el servidor de desarrollo:
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-4. Abrí [http://localhost:3000](http://localhost:3000) en tu navegador para ver la aplicación.
+Abrí [localhost:3000](http://localhost:3000).
 
-## Construcción para producción
+## Verificación y producción
 
-Para crear una versión optimizada para producción:
-
-```bash
+```sh
+npm test
+npm run lint
 npm run build
-```
-
-Para iniciar la versión de producción localmente:
-
-```bash
 npm start
 ```
 
-## Despliegue
+El proyecto usa Next.js, React, TypeScript y qrcode. Se despliega en el proyecto existente de Vercel. La portada y las seis páginas en `/qr/` se generan como HTML estático. El sitemap y las URL canónicas usan `https://crearqr.com.ar`. Los despliegues de vista previa declaran `noindex`.
 
-Esta aplicación está configurada para ser desplegada fácilmente en [Vercel](https://vercel.com). Simplemente conectá tu repositorio de GitHub a Vercel y la plataforma se encargará del resto.
+El editor mantiene los borradores en memoria. Para redes Wi-Fi abiertas borra la clave al cambiar la seguridad y el serializador omite el campo `P`.
 
-## Licencia
-
-Este proyecto está bajo la Licencia MIT - consulta el archivo [LICENSE](LICENSE) para más detalles.
+[Licencia MIT](LICENSE)
