@@ -1,55 +1,32 @@
-export type QRGeneratorType = 
-  | 'url' 
-  | 'text' 
-  | 'email' 
-  | 'sms' 
-  | 'wifi' 
-  | 'whatsapp';
-
-export interface QRGeneratorOption {
-  id: QRGeneratorType;
-  label: string;
-  icon: string; // Este será el nombre del ícono de react-icons
-  description: string;
-}
-
-// Interfaces para los formularios de cada tipo de QR
-export interface URLFormData {
-  url: string;
-}
-
-export interface TextFormData {
-  text: string;
-}
-
-export interface EmailFormData {
-  email: string;
-  subject?: string;
-  body?: string;
-}
-
-export interface SMSFormData {
-  phoneNumber: string;
-  message?: string;
-}
+export type QRGeneratorType = 'url' | 'whatsapp' | 'wifi' | 'text' | 'email' | 'sms';
+export type Encryption = 'WPA' | 'WEP' | 'nopass';
 
 export interface WiFiFormData {
   ssid: string;
-  password?: string;
-  encryption: 'WEP' | 'WPA' | 'nopass';
+  encryption: Encryption;
+  password: string;
   hidden: boolean;
 }
 
-export interface WhatsAppFormData {
-  phoneNumber: string;
-  message?: string;
+export interface Drafts {
+  url: { url: string };
+  whatsapp: { phoneNumber: string; message: string };
+  wifi: WiFiFormData;
+  text: { text: string };
+  email: { email: string; subject: string; body: string };
+  sms: { phoneNumber: string; message: string };
 }
 
-// Tipo para todas las formas de datos posibles
-export type QRFormData = 
-  | URLFormData 
-  | TextFormData 
-  | EmailFormData 
-  | SMSFormData 
-  | WiFiFormData 
-  | WhatsAppFormData;
+export type UpdateDraft = <K extends QRGeneratorType>(type: K, patch: Partial<Drafts[K]>) => void;
+export type ModuleShape = 'square' | 'rounded' | 'dots';
+export type Frame = 'none' | 'outline' | 'band' | 'ticket';
+
+export interface QRStyle {
+  ink: string;
+  paper: string;
+  accent: string;
+  shape: ModuleShape;
+  frame: Frame;
+  caption: string;
+  logo: string;
+}
