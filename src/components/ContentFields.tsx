@@ -68,7 +68,7 @@ function Field({
             type={inputType}
             inputMode={inputMode}
             spellCheck={
-              inputType === 'email' || id === 'url' || inputType === 'password' ? false : undefined
+              inputType === 'email' || id === 'url' || id === 'password' ? false : undefined
             }
             onChange={(e) => change(e.target.value)}
           />
