@@ -1,133 +1,128 @@
-import QRCode from 'qrcode';
-import { 
-  URLFormData, 
-  TextFormData, 
-  EmailFormData, 
-  SMSFormData, 
-  WiFiFormData, 
-  WhatsAppFormData,
-  QRGeneratorType,
-  QRFormData
-} from '../types/qr-types';
+import type { Drafts, QRGeneratorType, WiFiFormData } from '../types/qr-types';
 
-// Interface for QR Code Options
-interface QRCodeOptions {
-  margin?: number;
-  width?: number;
-  color?: {
-    dark: string;
-    light: string;
-  };
-  errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H';
+export const emptyDrafts: Drafts = {
+  url: { url: '' },
+  whatsapp: { phoneNumber: '', message: '' },
+  wifi: { ssid: '', encryption: 'WPA', password: '', hidden: false },
+  text: { text: '' },
+  email: { email: '', subject: '', body: '' },
+  sms: { phoneNumber: '', message: '' },
+};
+
+export const examples: Drafts = {
+  url: { url: 'https://crearqr.com.ar' },
+  whatsapp: { phoneNumber: '+1 202 555 0148', message: '¡Hola! Quiero hacer una consulta.' },
+  wifi: { ssid: 'Café de ejemplo', encryption: 'nopass', password: '', hidden: false },
+  text: { text: '¡Gracias por pasar! Nos vemos en la próxima edición.' },
+  email: { email: 'hola@example.com', subject: 'Consulta', body: '' },
+  sms: { phoneNumber: '+1 202 555 0148', message: '¡Hola!' },
+};
+
+export function updateWiFi(current: WiFiFormData, patch: Partial<WiFiFormData>): WiFiFormData {
+  const next = { ...current, ...patch };
+  if (next.encryption === 'nopass') next.password = '';
+  return next;
 }
 
-// Default QR Code styling options
-const defaultQROptions: QRCodeOptions = {
-  margin: 1,
-  width: 300,
-  color: {
-    dark: '#000000',
-    light: '#ffffff',
-  },
-  errorCorrectionLevel: 'M' // 'M' provides good balance between size and error correction
-};
+function escapeWiFi(value: string): string {
+  return value.replace(/[\\;,:"]/g, '\\$&');
+}
 
-// Función para generar datos para diferentes tipos de códigos QR
-export const generateQRData = async (
-  type: QRGeneratorType, 
-  formData: QRFormData,
-  options: QRCodeOptions = defaultQROptions
-): Promise<string> => {
-  let qrData = '';
+export function serializeWiFi(network: WiFiFormData): string {
+  const fields = ['WIFI:T:' + network.encryption, 'S:' + escapeWiFi(network.ssid)];
+  if (network.encryption !== 'nopass' && network.password)
+    fields.push('P:' + escapeWiFi(network.password));
+  if (network.hidden) fields.push('H:true');
+  return fields.join(';') + ';;';
+}
 
+export type ContentResult =
+  | { status: 'empty' }
+  | { status: 'invalid'; field: string; message: string }
+  | { status: 'ready'; payload: string };
+
+const ready = (payload: string): ContentResult => ({ status: 'ready', payload });
+const invalid = (field: string, message: string): ContentResult => ({
+  status: 'invalid',
+  field,
+  message,
+});
+const empty: ContentResult = { status: 'empty' };
+
+export function contentFor(type: QRGeneratorType, drafts: Drafts): ContentResult {
   switch (type) {
-    case 'url':
-      qrData = (formData as URLFormData).url;
-      break;
-    case 'text':
-      qrData = (formData as TextFormData).text;
-      break;
-    case 'email':
-      const emailData = formData as EmailFormData;
-      qrData = `mailto:${emailData.email}`;
-      if (emailData.subject) qrData += `?subject=${encodeURIComponent(emailData.subject)}`;
-      if (emailData.body) qrData += `${emailData.subject ? '&' : '?'}body=${encodeURIComponent(emailData.body)}`;
-      break;
-    case 'sms':
-      const smsData = formData as SMSFormData;
-      qrData = `sms:${smsData.phoneNumber}`;
-      if (smsData.message) qrData += `?body=${encodeURIComponent(smsData.message)}`;
-      break;
-    case 'wifi':
-      const wifiData = formData as WiFiFormData;
-      qrData = `WIFI:S:${wifiData.ssid};T:${wifiData.encryption};`;
-      if (wifiData.password) qrData += `P:${wifiData.password};`;
-      if (wifiData.hidden) qrData += 'H:true;';
-      qrData += ';';
-      break;
-    case 'whatsapp':
-      const whatsAppData = formData as WhatsAppFormData;
-      qrData = `https://wa.me/${whatsAppData.phoneNumber.replace(/[^0-9]/g, '')}`;
-      if (whatsAppData.message) qrData += `?text=${encodeURIComponent(whatsAppData.message)}`;
-      break;
-    default:
-      throw new Error(`Tipo de QR no soportado: ${type}`);
-  }
-
-  try {
-    // Genera el código QR como URL de datos
-    const qrCodeDataURL = await QRCode.toDataURL(qrData, {
-      ...defaultQROptions,
-      ...options
-    });
-    return qrCodeDataURL;
-  } catch (error) {
-    console.error('Error generando el código QR:', error);
-    throw new Error('No se pudo generar el código QR');
-  }
-};
-
-// Función para descargar el código QR como imagen PNG
-export const downloadQRCode = (dataUrl: string, fileName: string = 'qrcode'): void => {
-  const link = document.createElement('a');
-  link.href = dataUrl;
-  link.download = `${fileName}.png`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-
-// Función para compartir el código QR (si el navegador lo permite)
-export const shareQRCode = async (dataUrl: string, title: string = 'Mi Código QR'): Promise<void> => {
-  try {
-    // Convertir dataURL a Blob
-    const blob = await (await fetch(dataUrl)).blob();
-    const file = new File([blob], 'qrcode.png', { type: 'image/png' });
-    
-    if (navigator.share) {
-      await navigator.share({
-        title: title,
-        text: 'Aquí está mi código QR generado',
-        files: [file]
-      });
-    } else {
-      throw new Error('Compartir no está disponible en este navegador');
+    case 'url': {
+      const value = drafts.url.url.trim();
+      if (!value) return empty;
+      try {
+        const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(value) && !/^[^/:?#]+:\d+(?:[/?#]|$)/.test(value);
+        const url = new URL(hasScheme ? value : 'https://' + value);
+        if (
+          !['https:', 'http:'].includes(url.protocol) ||
+          /\s/.test(value) ||
+          !url.hostname ||
+          (!hasScheme &&
+            !url.hostname.includes('.') &&
+            url.hostname !== 'localhost' &&
+            !url.hostname.startsWith('['))
+        ) {
+          throw new Error('url');
+        }
+        return ready(url.href);
+      } catch {
+        return invalid('url', 'Ingresá un enlace web válido, por ejemplo https://tusitio.com.ar.');
+      }
     }
-  } catch (error) {
-    console.error('Error al compartir:', error);
-    alert('No se pudo compartir el código QR. Prueba descargar la imagen.');
+    case 'text':
+      return drafts.text.text.trim() ? ready(drafts.text.text) : empty;
+    case 'wifi': {
+      const network = drafts.wifi;
+      if (!network.ssid) return empty;
+      if (new TextEncoder().encode(network.ssid).length > 32)
+        return invalid(
+          'ssid',
+          'El nombre de la red admite hasta 32 bytes. Verificá el nombre en tu router.',
+        );
+      if (network.encryption !== 'nopass' && !network.password)
+        return invalid('password', 'Ingresá la clave de la red o elegí «Sin contraseña».');
+      return ready(serializeWiFi(network));
+    }
+    case 'email': {
+      const { email, subject, body } = drafts.email;
+      const address = email.trim();
+      if (!address) return empty;
+      if (!/^[^\s@?&#,;]+@[^\s@?&#,;]+\.[^\s@?&#,;]+$/.test(address))
+        return invalid('email', 'Ingresá una dirección de correo válida.');
+      const query = [];
+      if (subject) query.push('subject=' + encodeURIComponent(subject));
+      if (body) query.push('body=' + encodeURIComponent(body));
+      return ready(
+        'mailto:' + address.replace(/%/g, '%25') + (query.length ? '?' + query.join('&') : ''),
+      );
+    }
+    case 'sms':
+    case 'whatsapp': {
+      const { phoneNumber, message } = drafts[type];
+      if (!phoneNumber.trim()) return empty;
+      const digits = phoneNumber.replace(/[\s()+.-]/g, '');
+      const international = type === 'whatsapp';
+      if (
+        !/^\+?[\d\s().-]+$/.test(phoneNumber.trim()) ||
+        !/^\d{3,15}$/.test(digits) ||
+        (international && !/^[1-9]\d{6,14}$/.test(digits))
+      ) {
+        return invalid(
+          'phoneNumber',
+          international
+            ? 'Ingresá un número con código de país, por ejemplo +54 9 11 1234 5678.'
+            : 'Ingresá un número de teléfono válido.',
+        );
+      }
+      const target = international
+        ? 'https://wa.me/' + digits
+        : 'sms:' + (phoneNumber.trim().startsWith('+') ? '+' : '') + digits;
+      const param = international ? '?text=' : '?body=';
+      return ready(target + (message ? param + encodeURIComponent(message) : ''));
+    }
   }
-};
-
-// Función para obtener el color predominante o sugerido según el tipo de QR
-export const getQRTypeColor = (type: QRGeneratorType): string => {
-  switch (type) {
-    case 'url': return '#4f46e5'; // Indigo
-    case 'text': return '#0ea5e9'; // Sky Blue
-    case 'email': return '#8b5cf6'; // Purple
-    case 'sms': return '#10b981'; // Emerald
-    case 'wifi': return '#f59e0b'; // Amber
-    case 'whatsapp': return '#22c55e'; // Green
-    default: return '#4f46e5'; // Default indigo
-  }
-};
+}
